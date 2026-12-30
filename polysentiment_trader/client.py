@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -12,6 +13,11 @@ from urllib.request import Request, urlopen
 
 class AdanosApiError(RuntimeError):
     """Raised when the Adanos API cannot return usable sentiment data."""
+
+
+def period_start(days: int) -> str:
+    """Return the first UTC day of a window of ``days`` calendar days that ends today."""
+    return (datetime.now(timezone.utc).date() - timedelta(days=days - 1)).isoformat()
 
 
 @dataclass(frozen=True)
@@ -25,7 +31,7 @@ class AdanosClient:
     def get_polymarket_trending(self, days: int, limit: int) -> list[dict[str, Any]]:
         payload = self._get_json(
             "/polymarket/stocks/v1/trending",
-            {"days": days, "limit": limit},
+            {"from": period_start(days), "limit": limit},
         )
         if not isinstance(payload, list):
             raise AdanosApiError("Unexpected /trending response shape")
@@ -35,7 +41,7 @@ class AdanosClient:
         try:
             payload = self._get_json(
                 f"/polymarket/stocks/v1/stock/{ticker}",
-                {"days": days},
+                {"from": period_start(days)},
             )
         except AdanosApiError as exc:
             if "HTTP 404" in str(exc):
