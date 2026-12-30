@@ -1,6 +1,6 @@
 # PolySentimentTrader
 
-Polymarket paper trading demo bot powered by [Adanos](https://adanos.org) Polymarket sentiment data.
+Polymarket paper trading demo bot powered by [Adanos](https://adanos.com) Polymarket sentiment data.
 
 PolySentimentTrader turns prediction-market sentiment signals into simulated YES/NO trades. It is built as a public, walletless demo for showing how Adanos data can drive actionable trading workflows without risking real funds.
 
